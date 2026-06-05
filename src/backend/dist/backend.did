@@ -1,0 +1,89 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = record {name: text;};
+type T = 
+ record {
+   contactName: text;
+   contactPhone: text;
+   theme: text;
+ };
+type Result = 
+ variant {
+   err: Error;
+   ok;
+ };
+type Error = 
+ variant {
+   AmbiguousAttribute: record {
+                         field: text;
+                         sources: vec text;
+                       };
+   FrontendOriginMismatch: record {
+                             expected: vec text;
+                             got: text;
+                           };
+   FrontendOriginsNotConfigured;
+   MalformedCandid;
+   MissingField: text;
+   MixedSsoSources: record {
+                      otherKeys: vec text;
+                      ssoKeys: vec text;
+                    };
+   NoAttributes;
+   Stale: record {ageNs: nat;};
+   UnknownNonce;
+   UntrustedSsoSource: record {domain: text;};
+ };
+type AlertLog = 
+ record {
+   latitude: float64;
+   longitude: float64;
+   timestamp: int;
+ };
+service : {
+  _initialize_access_control: () -> ();
+  _internet_identity_sign_in_finish: () -> (Result);
+  _internet_identity_sign_in_start: () -> (blob);
+  addAccessCode: (code: text, plan: text, adminToken: text) -> (bool);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  getAboutContent: () -> (text) query;
+  getAlertHistory: () -> (vec AlertLog) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getIntegrationConfig: () -> (text) query;
+  getRatingDistribution: () -> (vec nat) query;
+  getRatingStats: () -> (record {
+                           average: float64;
+                           votes: nat;
+                         }) query;
+  getTracking: (trackingId: text) ->
+   (opt
+     record {
+       active: bool;
+       lat: float64;
+       lng: float64;
+       opened: bool;
+       startedAt: int;
+       updatedAt: int;
+     }) query;
+  getUserConfig: () -> (T) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  isCallerAdmin: () -> (bool) query;
+  isTrackingOpened: (trackingId: text) -> (bool) query;
+  logAlert: (latitude: float64, longitude: float64) -> ();
+  markTrackingOpened: (trackingId: text) -> ();
+  redeemCode: (code: text) -> (record {
+                                 ok: bool;
+                                 plan: text;
+                               }) query;
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  saveUserConfig: (contactName: text, contactPhone: text, theme: text) -> ();
+  startTracking: (trackingId: text, lat: float64, lng: float64) -> ();
+  stopTracking: (trackingId: text) -> ();
+  submitRating: (score: nat) -> ();
+  updateTracking: (trackingId: text, lat: float64, lng: float64) -> ();
+}

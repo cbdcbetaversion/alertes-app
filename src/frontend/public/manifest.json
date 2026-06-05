@@ -1,0 +1,14 @@
+{
+  "name": "Alertes.App",
+  "short_name": "Alertes",
+  "description": "Sécurité personnelle — envoyez votre position GPS via WhatsApp",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#e53e3e",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/assets/generated/icon-192.dim_192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/generated/icon-512.dim_512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
